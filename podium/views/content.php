@@ -1,7 +1,13 @@
+<?php
+if ( ! defined('ABSPATH') ) {
+    exit;
+}
+?>
 <div id="podium">
 
     <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="POST">
       <input name="action" type="hidden" value="podium_script_code">
+      <?php wp_nonce_field(PODIUM_NONCE_ACTION); ?>
 
       <div class="container">
 

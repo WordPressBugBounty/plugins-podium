@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined('ABSPATH') ) {
+    exit;
+}
+
 // Output the options page
 function podium_options_page()
 {
@@ -38,8 +42,8 @@ function podium_options_page()
                     </th>
                     <td>
                     <select name="podium_settings[podium_enabled]"  id="podium_enabled">
-                      <option <?php echo ($podium_activated) ? esc_html_e('selected="selected"', 'text-domain') : '' ?> value="<?php echo esc_attr('on'); ?>">Enabled</option>
-                      <option <?php echo (!$podium_activated) ? esc_html_e('selected="selected"', 'text-domain') : '' ?> value="<?php echo esc_attr('off'); ?>">Disabled</option>
+                      <option <?php selected($podium_activated); ?> value="<?php echo esc_attr('on'); ?>">Enabled</option>
+                      <option <?php selected(!$podium_activated); ?> value="<?php echo esc_attr('off'); ?>">Disabled</option>
                     </select>
                     </td>
                 </tr>
@@ -56,7 +60,7 @@ function podium_options_page()
                 </tr>
                 </table>
             <p class="submit">
-                <?php echo submit_button('Save Changes'); ?>
+                <?php submit_button('Save Changes'); ?>
             </p>
         </div>
         </form>

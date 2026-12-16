@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined('ABSPATH') ) {
+    exit;
+}
+
 // Add the podium Javascript
 add_action('wp_footer', 'add_podium');
 
@@ -12,13 +16,21 @@ function print_sanatized_script($podium_tag)
   {
     if (strpos(esc_url_raw($script->getAttribute('src')), 'ORG_TOKEN') !== false)
     {
-      echo '<script defer src="' . esc_url_raw($script->getAttribute('src')) . '" id="podium-widget" data-organization-api-token="' . esc_attr($script->getAttribute('data-organization-api-token')) . '"></script>';
-      echo "\n";
+      wp_print_script_tag(array(
+        'defer' => true,
+        'src' => esc_url_raw($script->getAttribute('src')),
+        'id' => 'podium-widget',
+        'data-organization-api-token' => $script->getAttribute('data-organization-api-token'),
+      ));
     } 
     else
     {
-      echo '<script defer src="' . esc_url_raw($script->getAttribute('src')) . '" id="podium-widget" data-api-token="' . esc_attr($script->getAttribute('data-api-token')) . '" /></script>';
-      echo "\n";
+      wp_print_script_tag(array(
+        'defer' => true,
+        'src' => esc_url_raw($script->getAttribute('src')),
+        'id' => 'podium-widget',
+        'data-api-token' => $script->getAttribute('data-api-token'),
+      ));
     }
   }
 

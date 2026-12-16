@@ -1,3 +1,8 @@
+<?php
+if ( ! defined('ABSPATH') ) {
+    exit;
+}
+?>
 <!--BEGIN PODIUM SCRIPT-->
 <script type="text/javascript">
     (function (n,r,l,d) {
@@ -10,6 +15,6 @@
             s.setAttribute("src",l);
             h.appendChild(s);
         } catch (e) {}
-    })(window,document,"https://connect.podium.com/widget.js", <?php echo wp_is_uuid(strval($podium_script_code)) == true ? "'" . strval($podium_script_code) . "'" : ''; ?>);
+    })(window,document,"https://connect.podium.com/widget.js", '<?php echo esc_js(wp_is_uuid(strval($podium_script_code)) == true ? strval($podium_script_code) : ''); ?>');
 </script>
 <!--END PODIUM SCRIPT-->

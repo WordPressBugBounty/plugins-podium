@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined('ABSPATH') ) {
+    exit;
+}
+
 // Create a option page for settings
 add_action('admin_menu', 'add_podium_option_page');
 

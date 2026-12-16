@@ -5,17 +5,21 @@
 
 /*
  * Plugin Name: Podium
- * Version: 2.0.9
- * Stable Tag: 2.0.9
+ * Version: 2.0.10
+ * Stable Tag: 2.0.10
  * Description: Allow customers to text you right from your website, capture them as leads, and convert them to customers. Install Podium on your WordPress site in just a few clicks.
  * Author: Podium
  * Author URI: https://www.podium.com/
+ * Requires at least: 5.7
+ * License: GPLv2 or later
+ * License URI: http://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain: podium
  */
 
 defined('ABSPATH') or die("Restricted access!");
 
 define('PODIUM_ENDPOINT', 'https://mind-flayer.podium.com/api');
-define('PODIUM_CLIENT_HOST', parse_url( get_site_url(), PHP_URL_HOST ));
+define('PODIUM_CLIENT_HOST', wp_parse_url( get_site_url(), PHP_URL_HOST ));
 
 ##################################################################################################
 ## GLOBAL FUNCTIONS
@@ -85,7 +89,7 @@ if ( $feature_flag == false ) {
     /*
     * Define
     */
-    define('podium_4f050d29b8BB9_VERSION', '2.0.9');
+    define('podium_4f050d29b8BB9_VERSION', '2.0.10');
     define('podium_4f050d29b8BB9_DIR', plugin_dir_path(__FILE__));
     define('podium_4f050d29b8BB9_URL', plugin_dir_url(__FILE__));
     defined('podium_4f050d29b8BB9_PATH') or define('podium_4f050d29b8BB9_PATH', untrailingslashit(plugins_url('', __FILE__)));
@@ -103,9 +107,11 @@ if ( $feature_flag == false ) {
      * Constants
      */
     define('PODIUM_KEY_CODE', 'podium');
+    define('PODIUM_VERSION', '2.0.10');
     define('PODIUM_DIR_PATH', plugin_dir_path(__FILE__));
     define('PODIUM_DIR_URL', plugin_dir_url(__FILE__));
     define('PODIUM_FLASH_MESSAGE', 'flash-message');
+    define('PODIUM_NONCE_ACTION', 'podium_script_code');
 
     /**
      * Admin Menu
@@ -141,7 +147,7 @@ if ( $feature_flag == false ) {
     function podium_admin_css()
     {
         $plugin_url = PODIUM_DIR_URL . 'assets/style.css';
-        wp_enqueue_style('style', $plugin_url);
+        wp_enqueue_style('style', $plugin_url, array(), PODIUM_VERSION);
     }
 
     /**
@@ -153,7 +159,7 @@ if ( $feature_flag == false ) {
     {
         $plugin_page_url = admin_url('options-general.php?page=' . PODIUM_KEY_CODE);
 
-        $links[] = '<a href="'. $plugin_page_url .'">' . __('Settings') . '</a>';
+        $links[] = '<a href="'. esc_url($plugin_page_url) .'">' . esc_html__('Settings', 'podium') . '</a>';
         return $links;
     }
 
@@ -177,7 +183,7 @@ if ( $feature_flag == false ) {
             return;
         }
 
-        $key = sanitize_text_field($_GET[PODIUM_FLASH_MESSAGE]);
+        $key = sanitize_text_field(wp_unslash($_GET[PODIUM_FLASH_MESSAGE]));
 
         $flash_actions = array(
             'success' => function() {
@@ -191,7 +197,9 @@ if ( $feature_flag == false ) {
             }
         );
 
-        $flash_actions[$key]();
+        if ( isset($flash_actions[$key]) ) {
+            $flash_actions[$key]();
+        }
     }
 
     /**
@@ -236,9 +244,21 @@ if ( $feature_flag == false ) {
 
     /**
      * Executes submit actions
+     *
+     * Only administrators may change the Podium settings, and only from the
+     * settings form: the nonce rejects requests forged from another site.
      */
     function podium_script_code_action()
     {
+        if ( ! current_user_can('manage_options') ) {
+            wp_die(
+                esc_html__('You are not allowed to change the Podium settings.', 'podium'),
+                '',
+                array('response' => 403)
+            );
+        }
+
+        check_admin_referer(PODIUM_NONCE_ACTION);
 
         try{
             $script_code = get_option('podium-script-code');
@@ -271,7 +291,8 @@ if ( $feature_flag == false ) {
 
             ## VALIDATE MANUALLY PLUGIN INSERTATION
             } else if ( isset($_POST['user-organization-token']) ) {
-                $token = wp_is_uuid(strval($_POST['user-organization-token'])) == true ? $_POST['user-organization-token'] : '';
+                $token = sanitize_text_field(wp_unslash($_POST['user-organization-token']));
+                $token = wp_is_uuid($token) == true ? $token : '';
 
                 if ( empty($token) ) { 
                     podium_request_manually_token();

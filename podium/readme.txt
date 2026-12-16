@@ -2,13 +2,14 @@
 
 Contributors: Podium  
 Tags: Podium, Podium Webchat, Webchat, Texting, Chat Widget
-Version: 2.0.9  
-Stable Tag: 2.0.9  
+Version: 2.0.10  
+Stable Tag: 2.0.10  
 License: GPLv2 or later  
 License URI: http://www.gnu.org/licenses/gpl-2.0.html  
-Tested up to: 6.8
+Requires at least: 5.7
+Tested up to: 7.2
 
-Add and customize Podium's Web Suite tools to your WordPress website
+Add Podium Webchat and the other Podium website tools to your WordPress site, so visitors can text your business.
 
 == Description ==
 
@@ -39,3 +40,10 @@ To install and activate the Podium plugin:
 = Get Support =
 
 You can access help articles by visiting our [Help Center](https://help.podium.com/hc/en-us) , or you can call or text us at +1 (833) 276-3486.
+
+== Changelog ==
+
+= 2.0.10 =
+
+* Security: changing the Podium settings now requires an administrator and a verified request from the settings page.
+* Tested with WordPress 7.2.
